@@ -338,8 +338,6 @@ footer{border-top:1px solid var(--border);padding:28px 52px;display:flex;justify
 .is-playing .cat-indicator i { display:block;opacity:1;height:10px;animation:station-level .85s ease-in-out infinite alternate; }
 .is-playing .cat-indicator i:nth-child(2) { animation-delay:-.35s;height:14px; }
 .is-playing .cat-indicator i:nth-child(3) { animation-delay:-.6s;height:7px; }
-.cat-live { display:none;font:400 .52rem var(--fm);margin-left:3px; }
-.is-playing .cat-live { display:inline; }
 @keyframes station-level { from { transform:scaleY(.4); } to { transform:scaleY(1); } }
 .fp-cats { padding-bottom:18px; }
 .fp-cats .category-group { grid-template-columns:65px minmax(0,1fr);gap:10px;padding-block:12px; }
@@ -502,25 +500,10 @@ body[data-playback=playing] .pc-eq, body[data-playback=playing] .fp-eq { filter:
 .pc-art-img.visible { display: block; }
 .pc-art-emoji { font-size: clamp(32px, 5vw, 88px); }
 .pc-art.has-img .pc-art-emoji { display: none; }
-.pc-art-tag {
-  position: absolute; top: 6%; left: 6%; padding: .45em .85em; border-radius: 999px;
-  background: #0b0712df; color: #fff; white-space: nowrap;
-  font: 400 clamp(9px, .66vw, 12px)/1.15 var(--fm); text-transform: uppercase; letter-spacing: .15em;
-}
-.pc-art-tag::before { content: ''; display: inline-block; width: .53em; height: .53em; border-radius: 50%; margin-right: .55em; background: #ff8588; vertical-align: .07em; }
 .hero-player-group { display: grid; gap: clamp(16px, 1.6vw, 30px); min-width: 0; }
 .pc-feature {
-  justify-self: start; max-width: 100%;
-  display: flex; align-items: center; gap: 10px; min-width: 0;
-  padding: clamp(8px, .85vw, 16px) clamp(10px, 1.05vw, 20px);
-  border: 1px solid #d8c3ff30; border-radius: clamp(11px, 1vw, 20px);
-  background: #191326f5; box-shadow: 0 8px 26px #0003; color: #fcf7ff;
-  white-space: nowrap; font: 600 clamp(11px, .94vw, 18px)/1.3 var(--fd);
+  color: var(--lavender); font: 500 clamp(14px, 1vw, 18px)/1.4 var(--fd);
 }
-.pc-feature small { display: block; color: #b0a4be; font: 400 clamp(8px, .6vw, 11px)/1.5 var(--fm); letter-spacing: .09em; text-transform: uppercase; }
-.pc-feature-icon { display: grid; flex-shrink: 0; width: clamp(24px, 2.45vw, 45px); aspect-ratio: 1; place-items: center; border-radius: 50%; background: #b29afa21; color: #d7bbff; }
-.pc-feature-copy { min-width: 0; }
-.pc-feature-name { display: block; white-space: normal; overflow-wrap: anywhere; }
 .pc-top { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
 .hero-player .pc-live { max-width: calc(100% - 48px); white-space: normal; min-height: 29px; padding: .6em .9em; }
 .hero-player .dot-live { flex: 0 0 7px; width: 7px; height: 7px; }
@@ -858,8 +841,6 @@ i.mood-name { font-style: italic; }
   .hero-player { --player-pad: 14px; }
   .hero-player .pc-body { gap: 12px; }
   .hero-player .pc-name { margin-top: 8px; overflow-wrap: normal; }
-  .pc-feature { padding: 5px 7px; gap: 5px; }
-  .pc-feature-icon { width: 22px; }
   .pc-detail { padding-top: 5px; }
   .hero-player .pc-eq { gap: 2px; margin-block: 14px 9px; }
   .hero-player .pc-controls { gap: 2px; }
@@ -936,12 +917,7 @@ i.mood-name { font-style: italic; }
         </div>
 
         <div class="hero-player-group">
-          <div class="pc-feature">
-            <span class="pc-feature-icon">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 10v4m4-7v10m4-13v16m4-13v10m4-7v4"/></svg>
-            </span>
-            <span class="pc-feature-copy"><span class="pc-feature-name" id="pcFeatureName">181.FM — Christmas Classics</span><small id="pcFeatureLabel">Featured station</small></span>
-          </div>
+          <p class="pc-feature">Feature Station</p>
           <div class="player-card hero-player" id="playerCard" role="region" aria-label="Radio player" tabindex="-1">
             <button class="pc-expand-btn" id="btnExpand" type="button" aria-label="Open full player">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
@@ -951,13 +927,12 @@ i.mood-name { font-style: italic; }
                 <div class="pc-art">
                   <img class="pc-art-img" id="pcImg" alt="">
                   <div class="pc-art-emoji" id="pcEmoji">🎄</div>
-                  <span class="pc-art-tag">Live</span>
                 </div>
               </div>
               <div class="pc-top">
                 <div class="pc-live"><span class="dot-live" aria-hidden="true"></span><span class="playback-status" role="status">Ready to play</span></div>
                 <h2 class="pc-name" id="pcName">Christmas <i>Classics</i></h2>
-                <p class="pc-meta" id="pcMeta">Christmas Music · Live radio</p>
+                <p class="pc-meta" id="pcMeta">Christmas Music</p>
                 <div class="pc-detail">
                   <span class="pc-session" role="timer" aria-label="Listening time">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
@@ -1308,7 +1283,7 @@ function renderCategories(container) {
       btn.dataset.label = cat.label;
       btn.setAttribute('aria-pressed','false');
       btn.setAttribute('aria-label', cat.label);
-      btn.innerHTML = `<span class="cat-indicator" aria-hidden="true"><i></i><i></i><i></i></span><span>${SHORT_LABELS[cat.label]}</span><span class="cat-live" aria-hidden="true">Live</span>`;
+      btn.innerHTML = `<span class="cat-indicator" aria-hidden="true"><i></i><i></i><i></i></span><span>${SHORT_LABELS[cat.label]}</span>`;
       btn.addEventListener('click', () => {
         const station = STATIONS.find(cat.fn);
         if (station) loadStation(station);
@@ -1426,7 +1401,7 @@ function syncStationControls() {
       note = 'Couldn’t connect';
     } else if (playing) {
       action = 'Pause';
-      note = 'On air';
+      note = 'LIVE';
     }
     button.setAttribute('aria-label', `${action} ${title}`);
     status.textContent = note;
@@ -1446,8 +1421,6 @@ function loadStation(s, autoplay = true) {
   const artEl = document.querySelector('.pc-art');
   const isFeatured = s.id === FEATURED_STATION_ID;
   setStationArtwork(s, artEl, document.getElementById('pcImg'), document.getElementById('pcEmoji'));
-  document.getElementById('pcFeatureName').textContent = s.name;
-  document.getElementById('pcFeatureLabel').textContent = isFeatured ? 'Featured station' : 'Selected station';
   const nameEl = document.getElementById('pcName');
   if (isFeatured) {
     const [, title, accent] = CARD_DISPLAY[s.id];
@@ -1456,7 +1429,7 @@ function loadStation(s, autoplay = true) {
     nameEl.replaceChildren(title + ' ', emphasis);
   } else nameEl.textContent = s.name;
   if(typeof updateMediaSession==='function') updateMediaSession(s.name);
-  document.getElementById('pcMeta').textContent = `${s.genre} · Live radio`;
+  document.getElementById('pcMeta').textContent = s.genre;
   // load & play
   audio.src = s.stream;
   playerTime.textContent = '00:00:00';
@@ -1629,7 +1602,7 @@ document.getElementById('btnPrev').onclick = () => shiftStation(-1);
 audio.addEventListener('playing', () => {
   clearTimeout(connectionTimer);
   isPlaying = true;
-  setPlaybackStatus('On air', 'playing');
+  setPlaybackStatus('LIVE', 'playing');
   syncPlayIcons();
 });
 audio.addEventListener('pause', () => {
@@ -1772,7 +1745,7 @@ muteButton.addEventListener('click', () => {
       s = STATIONS.find(x => x.id === currentId);
     } else {
       fpName.textContent = s.name;
-      fpMeta.textContent = `${s.genre} · Live radio`;
+      fpMeta.textContent = s.genre;
     }
 
     // art
