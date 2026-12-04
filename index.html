@@ -652,7 +652,18 @@ body[data-playback=playing] .pc-eq, body[data-playback=playing] .fp-eq { filter:
   right: -16%; bottom: -27%; border: 1px solid #ffffff37; border-radius: 50%;
 }
 .station-card-art::after { width: 37%; right: -7%; bottom: -11%; border-color: #ffffff28; }
-.station-card-art .vinyl-record { top: 12%; right: 12%; width: 38%; max-width: 88%; max-height: 76%; }
+.station-grid > li { position: relative; }
+.station-open-player {
+  position: absolute; top: clamp(13px, 1.4vw, 25px); right: clamp(13px, 1.4vw, 25px);
+  display: inline-flex; align-items: center; gap: .5em; padding: .5em .72em;
+  border: 1px solid #ffffff48; border-radius: 999px; background: #151020ed; color: #fff;
+  font: 600 clamp(10px, .8vw, 14px)/1.2 var(--fd); cursor: pointer;
+}
+.station-open-player::after { content: ''; position: absolute; inset: 50% 0 auto; height: max(100%, 44px); transform: translateY(-50%); }
+.station-open-player:hover { background: #282032; }
+.catalog-wave { display: none; align-items: center; gap: 1px; width: clamp(26px, 2.6vw, 44px); height: 1.5em; }
+.station-card.is-playing + .station-open-player .catalog-wave { display: flex; }
+.catalog-wave i { flex: 1; border-radius: 99px; background: linear-gradient(var(--aqua), var(--lavender)); }
 [data-tone="amber"] { --card-start: #ffc348; --card-mid: #f87513; --card-end: #e91c55; }
 [data-tone="violet"] { --card-start: #d953e7; --card-mid: #932ee0; --card-end: #4339ca; }
 [data-tone="blue"] { --card-start: #65efdd; --card-mid: #04aecb; --card-end: #1949c6; }
@@ -678,15 +689,9 @@ body[data-playback=playing] .pc-eq, body[data-playback=playing] .fp-eq { filter:
 }
 .station-card:hover .station-card-control { background: #ffffff1a; }
 .station-card.is-playing .station-card-control { background: var(--spectrum); color: #100e1a; }
-.station-card .station-card-pause, .station-card .station-card-level { display: none; }
+.station-card .station-card-pause { display: none; }
 .station-card.is-playing .station-card-play, .station-card[data-state="loading"] .station-card-play { display: none; }
 .station-card.is-playing .station-card-pause, .station-card[data-state="loading"] .station-card-pause { display: block; }
-.station-card-level {
-  position: absolute; top: 9%; right: 6%; border-radius: 999px; padding: 4px 8px;
-  background: #15122ebd; color: #fff;
-}
-.station-card.is-playing .station-card-level { display: flex; }
-.station-card.is-playing .station-card-level i { width: 2px; }
 .station-card[data-state="loading"] .station-card-category { color: var(--aqua); }
 .station-card[data-state="error"] .station-card-category { color: #ffb5b5; }
 
@@ -1208,7 +1213,7 @@ function initCtx() {
   asrc.connect(analyser); analyser.connect(actx.destination);
 }
 
-// One audio-driven waveform for both player views. Idle is deliberately still.
+// All waveform views share one analyser and animation loop.
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let waveFrame = null;
 function paintWave() {
@@ -1224,12 +1229,16 @@ function paintWave() {
     bar.style.opacity = .45 + .35 * (live ? level : texture) + .08 * position;
   });
   const expanded = document.getElementById('fpOverlay').classList.contains('open');
-  if (expanded) document.querySelectorAll('#fpEq .eq-b').forEach((bar, i, bars) => {
+  if (!expanded && isPlaying) mirrorWave(catalogBars);
+  if (expanded) mirrorWave(document.querySelectorAll('#fpEq .eq-b'));
+  if (live && !document.hidden) waveFrame = requestAnimationFrame(paintWave);
+}
+function mirrorWave(bars) {
+  bars.forEach((bar, i) => {
     const source = eqBars[Math.round(i / (bars.length - 1) * (eqBars.length - 1))];
     bar.style.height = source.style.height;
     bar.style.opacity = source.style.opacity;
   });
-  if (live && !document.hidden) waveFrame = requestAnimationFrame(paintWave);
 }
 function refreshWave() {
   if (waveFrame !== null) cancelAnimationFrame(waveFrame);
@@ -1310,7 +1319,6 @@ function renderStationCards() {
     button.innerHTML = `
       <span class="station-card-art" data-tone="${tone}" aria-hidden="true">
         ${label}
-        <span class="station-card-level cat-indicator"><i></i><i></i><i></i></span>
       </span>
       <span class="station-card-info">
         <span class="station-card-copy">
@@ -1331,7 +1339,6 @@ function renderStationCards() {
     grid.append(item);
     return {
       station, group, category, item, button, title: `${title} ${accent}`,
-      artwork: button.querySelector('.station-card-art'),
       status: button.querySelector('.station-card-category')
     };
   });
@@ -1358,9 +1365,14 @@ function renderStationCards() {
 }
 
 const stationCards = renderStationCards();
-const stationRecord = document.createElement('span');
-stationRecord.className = 'vinyl-record';
-stationRecord.setAttribute('aria-hidden', 'true');
+const catalogExpand = document.createElement('button');
+catalogExpand.type = 'button';
+catalogExpand.className = 'station-open-player';
+catalogExpand.setAttribute('aria-haspopup', 'dialog');
+catalogExpand.setAttribute('aria-controls', 'fpModal');
+catalogExpand.innerHTML = '<span class="catalog-wave" aria-hidden="true"></span>Open player';
+const catalogWave = catalogExpand.querySelector('.catalog-wave');
+const catalogBars = Array.from({length: 12}, () => catalogWave.appendChild(document.createElement('i')));
 const moodRecord = document.getElementById('moodRecord');
 
 function moveRecord(record, target) {
@@ -1418,7 +1430,9 @@ function loadStation(s, autoplay = true) {
   document.querySelectorAll(".mood").forEach(b => b.setAttribute("aria-pressed", Number(b.dataset.station) === s.id));
   featuredButtons.forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.featuredStation) === s.id));
   currentId = s.id;
-  moveRecord(stationRecord, stationCards.find(card => card.station === s).artwork);
+  const activeCard = stationCards.find(card => card.station === s);
+  activeCard.item.append(catalogExpand);
+  catalogExpand.setAttribute('aria-label', 'Open player for ' + activeCard.title);
   const artEl = document.querySelector('.pc-art');
   const isFeatured = s.id === FEATURED_STATION_ID;
   setStationArtwork(s, artEl, document.getElementById('pcImg'), document.getElementById('pcEmoji'));
@@ -1768,13 +1782,17 @@ muteButton.addEventListener('click', () => {
     });
   };
 
-  function openModal() {
+  let opener;
+  let openerCard;
+  function openModal(event) {
+    opener = event.currentTarget;
+    openerCard = opener === catalogExpand ? opener.previousElementSibling : null;
     window.syncModalFn(null);
     overlay.inert = false;
     overlay.classList.add('open');
     siteHeader.inert = true;
     document.getElementById('main').inert = true;
-    fpClose.focus();
+    fpClose.focus({preventScroll: true});
     document.body.style.overflow = 'hidden';
     refreshWave();
   }
@@ -1784,12 +1802,14 @@ muteButton.addEventListener('click', () => {
     overlay.classList.remove('open');
     siteHeader.inert = false;
     document.getElementById('main').inert = false;
-    btnExpand.focus();
     document.body.style.overflow = '';
+    const focusTarget = openerCard && openerCard.nextElementSibling !== catalogExpand ? openerCard : opener;
+    focusTarget.focus({preventScroll: true});
     refreshWave();
   }
 
   btnExpand.addEventListener('click', openModal);
+  catalogExpand.addEventListener('click', openModal);
   fpClose.addEventListener('click', closeModal);
   overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
