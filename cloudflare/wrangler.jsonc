@@ -1,0 +1,18 @@
+{
+  "name": "nimbus-radio-feedback",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-10",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "www.nimbusradio.app/api/feedback", "zone_name": "nimbusradio.app" }],
+  "vars": { "FEEDBACK_FROM": "feedback@avisos.nimbusradio.app" },
+  "send_email": [{
+    "name": "EMAIL",
+    "allowed_sender_addresses": ["feedback@avisos.nimbusradio.app"]
+  }],
+  "ratelimits": [{
+    "name": "FEEDBACK_LIMIT",
+    "namespace_id": "26121003",
+    "simple": { "limit": 5, "period": 60 }
+  }]
+}
